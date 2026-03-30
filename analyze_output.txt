@@ -1,0 +1,49 @@
+﻿Analyzing koutix_customer_app_1...                              
+
+warning - Unused import: 'package:go_router/go_router.dart' - lib\app.dart:4:8 - unused_import
+warning - The value of the local variable 'backupPin' isn't used - lib\core\network\dio_client.dart:84:11 - unused_local_variable
+  error - Target of URI doesn't exist: '../core/network/dio_client.dart' - lib\core\providers\app_providers.dart:4:8 - uri_does_not_exist
+  error - Undefined name 'DioClient' - lib\core\providers\app_providers.dart:18:10 - undefined_identifier
+warning - Unused import: 'package:dio/dio.dart' - lib\features\auth\screens\otp_screen.dart:7:8 - unused_import
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\auth\screens\otp_screen.dart:10:8 - unused_import
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\auth\screens\profile_setup_screen.dart:7:8 - unused_import
+warning - Unused import: 'package:dio/dio.dart' - lib\features\catalog\screens\catalog_screen.dart:4:8 - unused_import
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\catalog\screens\catalog_screen.dart:9:8 - unused_import
+warning - Unused import: 'package:dio/dio.dart' - lib\features\catalog\screens\product_detail_screen.dart:4:8 - unused_import
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\catalog\screens\product_detail_screen.dart:9:8 - unused_import
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\checkout\screens\checkout_screen.dart:9:8 - unused_import
+warning - Unused import: 'package:lottie/lottie.dart' - lib\features\checkout\screens\order_success_screen.dart:7:8 - unused_import
+warning - The value of the local variable 'logoUrl' isn't used - lib\features\checkout\screens\order_success_screen.dart:74:11 - unused_local_variable
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\checkout\screens\payment_webview_screen.dart:8:8 - unused_import
+warning - Unused import: 'package:dio/dio.dart' - lib\features\home\screens\home_screen.dart:5:8 - unused_import
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\home\screens\home_screen.dart:13:8 - unused_import
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\home\screens\home_screen.dart:205:40 - use_build_context_synchronously
+warning - Unused import: 'package:dio/dio.dart' - lib\features\orders\screens\order_detail_screen.dart:4:8 - unused_import
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\orders\screens\order_detail_screen.dart:9:8 - unused_import
+warning - Unused import: 'package:dio/dio.dart' - lib\features\orders\screens\orders_screen.dart:4:8 - unused_import
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\orders\screens\orders_screen.dart:9:8 - unused_import
+warning - Unused import: 'dart:typed_data' - lib\features\orders\utils\receipt_generator.dart:2:8 - unused_import
+   info - 'red' is deprecated and shouldn't be used. Use (*.r * 255.0).round() & 0xff - lib\features\orders\utils\receipt_generator.dart:37:20 - deprecated_member_use
+   info - 'green' is deprecated and shouldn't be used. Use (*.g * 255.0).round() & 0xff - lib\features\orders\utils\receipt_generator.dart:38:20 - deprecated_member_use
+   info - 'blue' is deprecated and shouldn't be used. Use (*.b * 255.0).round() & 0xff - lib\features\orders\utils\receipt_generator.dart:39:20 - deprecated_member_use
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\scan\screens\scan_screen.dart:11:8 - unused_import
+warning - Unused import: 'package:dio/dio.dart' - lib\features\store\screens\store_detail_screen.dart:4:8 - unused_import
+warning - Unused import: '../../../core/network/dio_client.dart' - lib\features\store\screens\store_detail_screen.dart:9:8 - unused_import
+warning - Unused import: 'dart:math' - lib\main.dart:2:8 - unused_import
+
+flutter : 30 issues found. 
+(ran in 5.8s)
+At line:1 char:1
++ flutter analyze --no-pub 
+2>&1 | Out-File -Encoding 
+utf8 analyze_outpu ...
++ 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (30 issu  
+  es found. (ran in 5.8s):   
+ String) [], RemoteExcept    
+ion
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 

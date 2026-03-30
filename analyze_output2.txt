@@ -1,0 +1,20 @@
+﻿Analyzing koutix_customer_app_1...                              
+
+warning - The value of the local variable 'logoUrl' isn't used - lib\features\checkout\screens\order_success_screen.dart:74:11 - unused_local_variable
+
+flutter : 1 issue found. 
+(ran in 5.1s)
+At line:1 char:1
++ flutter analyze --no-pub 
+2>&1 | Out-File -Encoding 
+utf8 analyze_outpu ...
++ 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (1 issue  
+   found. (ran in 5.1s):St   
+ ring) [], RemoteExceptio    
+n
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 

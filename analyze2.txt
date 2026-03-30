@@ -1,0 +1,24 @@
+﻿Analyzing koutix_customer_app_1...                              
+
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\catalog\product_detail_screen.dart:56:71 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\checkout\checkout_screen.dart:131:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\checkout\checkout_screen.dart:131:158 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\features\checkout\order_success_screen.dart:50:31 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\features\checkout\order_success_screen.dart:52:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\features\checkout\order_success_screen.dart:54:28 - use_build_context_synchronously
+warning - The value of the local variable 'storeName' isn't used - lib\features\checkout\order_success_screen.dart:62:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\checkout\order_success_screen.dart:75:47 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\features\checkout\payment_webview_screen.dart:44:18 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\home_screen.dart:148:94 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\home_screen.dart:214:77 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\home_screen.dart:216:84 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\home_screen.dart:220:97 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\home\home_screen.dart:220:127 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\features\orders\order_detail_screen.dart:21:36 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\features\orders\order_detail_screen.dart:23:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\features\orders\order_detail_screen.dart:25:28 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\orders\order_detail_screen.dart:56:74 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\orders\orders_screen.dart:65:62 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\orders\orders_screen.dart:86:73 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\store\store_detail_screen.dart:44:100 - deprecated_member_use
+
