@@ -9,7 +9,7 @@ class AuthService {
   /// Sends the idToken in the Authorization header.
   Future<Map<String, dynamic>> verifyCustomerSync() async {
     try {
-      final response = await _dio.post('/auth/customer/verify');
+      final response = await _dio.post('auth/customer/verify');
 
       if (response.data['success'] == true) {
         return response.data;

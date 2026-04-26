@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -71,31 +72,44 @@ class StoreModel {
 }
 
 // ── Providers ──────────────────────────────────────────────────────────────
+/// Backend returns `{ success: true, data: [...] }` from /stores/customer.
+/// This helper unwraps both that shape and the legacy bare list / `{stores}`.
+List<StoreModel> _parseStores(dynamic body) {
+  final List raw;
+  if (body is List) {
+    raw = body;
+  } else if (body is Map) {
+    raw = (body['data'] ?? body['stores'] ?? const []) as List;
+  } else {
+    raw = const [];
+  }
+  return raw
+      .whereType<Map<String, dynamic>>()
+      .map(StoreModel.fromJson)
+      .toList();
+}
+
+/// Promoted carousel — fetches all active stores and filters `isPromoted`
+/// client-side, since the backend exposes a single customer-facing list.
 final promotedStoresProvider =
     FutureProvider.autoDispose<List<StoreModel>>((ref) async {
   final dio = ref.watch(dioProvider);
   try {
-    final response = await dio.get(
-      AppConstants.storesPromoted,
-      queryParameters: {'lat': 25.2048, 'lng': 55.2708, 'radius': 20},
-    );
-    final list = (response.data['stores'] ?? response.data) as List;
-    return list.map((e) => StoreModel.fromJson(e)).toList();
+    final response = await dio.get(AppConstants.storesCustomer);
+    return _parseStores(response.data).where((s) => s.isPromoted).toList();
   } catch (_) {
     return [];
   }
 });
 
+/// Stores Near You — fetches every active store. The home screen only previews
+/// the map; the full nearby experience lives on /nearby.
 final nearbyStoresProvider =
     FutureProvider.autoDispose<List<StoreModel>>((ref) async {
   final dio = ref.watch(dioProvider);
   try {
-    final response = await dio.get(
-      AppConstants.storesNearby,
-      queryParameters: {'lat': 25.2048, 'lng': 55.2708, 'radius': 20},
-    );
-    final list = (response.data['stores'] ?? response.data) as List;
-    return list.map((e) => StoreModel.fromJson(e)).toList();
+    final response = await dio.get(AppConstants.storesCustomer);
+    return _parseStores(response.data);
   } catch (_) {
     return [];
   }
@@ -530,46 +544,113 @@ class _StoreMap extends StatelessWidget {
         ? LatLng(stores.first.latitude, stores.first.longitude)
         : const LatLng(25.2048, 55.2708); // Dubai default
 
-    final markers = stores
-        .map((store) => Marker(
-              markerId: MarkerId(store.id),
-              position: LatLng(store.latitude, store.longitude),
-              infoWindow: InfoWindow(
-                title: store.name,
-                snippet: store.isOpen ? 'Open' : 'Closed',
-                onTap: () => context.push('/store/${store.id}'),
-              ),
-            ))
-        .toSet();
-
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppConstants.radiusCard),
       child: SizedBox(
         height: 200,
-        child: GoogleMap(
-          initialCameraPosition: CameraPosition(
-            target: initialPosition,
-            zoom: 13,
-          ),
-          markers: markers,
-          myLocationEnabled: true,
-          myLocationButtonEnabled: false,
-          zoomControlsEnabled: false,
-          mapToolbarEnabled: false,
-          style: _darkMapStyle,
+        child: Stack(
+          children: [
+            FlutterMap(
+              options: MapOptions(
+                initialCenter: initialPosition,
+                initialZoom: 12.5,
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.none,
+                ),
+              ),
+              children: [
+                TileLayer(
+                  urlTemplate:
+                      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
+                  fallbackUrl:
+                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  subdomains: const ['a', 'b', 'c', 'd'],
+                  userAgentPackageName: 'com.koutix.customer',
+                  maxZoom: 19,
+                  retinaMode: true,
+                ),
+                MarkerLayer(
+                  markers: stores
+                      .map(
+                        (store) => Marker(
+                          point:
+                              LatLng(store.latitude, store.longitude),
+                          width: 28,
+                          height: 28,
+                          alignment: Alignment.center,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: store.color,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 2,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.store_rounded,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
+            ),
+            Positioned.fill(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(
+                    AppConstants.radiusCard,
+                  ),
+                  onTap: () => context.push('/nearby'),
+                  child: Align(
+                    alignment: Alignment.bottomRight,
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppConstants.darkAccent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.map_rounded,
+                              size: 14,
+                              color: AppConstants.darkBackground,
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'Open map',
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppConstants.darkBackground,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-
-  static const String _darkMapStyle = '''[
-    {"elementType": "geometry", "stylers": [{"color": "#1a1a1a"}]},
-    {"elementType": "labels.text.fill", "stylers": [{"color": "#757575"}]},
-    {"elementType": "labels.text.stroke", "stylers": [{"color": "#212121"}]},
-    {"featureType": "road", "elementType": "geometry", "stylers": [{"color": "#2c2c2c"}]},
-    {"featureType": "water", "elementType": "geometry", "stylers": [{"color": "#0e0e0e"}]},
-    {"featureType": "poi", "stylers": [{"visibility": "off"}]}
-  ]''';
 }
 
 // ── Store List Item ────────────────────────────────────────────────────────

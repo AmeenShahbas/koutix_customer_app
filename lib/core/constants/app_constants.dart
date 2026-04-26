@@ -55,15 +55,16 @@ class AppConstants {
   static const double nearbyRadiusKm = 20.0;
 
   // ── API Endpoints ────────────────────────────────────────────────────────
-  static const String storesPromoted = '/stores/promoted';
-  static const String storesNearby = '/stores/nearby';
-  static const String storeDetail = '/stores';
-  static const String products = '/products';
-  static const String categories = '/categories';
-  static const String paymentSession = '/payments/session';
-  static const String paymentVerify = '/payments/verify';
-  static const String orders = '/orders';
-  static const String userProfile = '/users/profile';
+  static const String storesPromoted = 'v1/stores/promoted';
+  static const String storesNearby = 'v1/stores/nearby';
+  static const String storesCustomer = 'v1/stores/customer';
+  static const String storeDetail = 'v1/stores';
+  static const String products = 'v1/products';
+  static const String categories = 'v1/categories';
+  static const String paymentSession = 'v1/payments/session';
+  static const String paymentVerify = 'v1/payments/verify';
+  static const String orders = 'v1/orders';
+  static const String userProfile = 'auth/customer/profile';
 
   // ── FCM Messages ─────────────────────────────────────────────────────────
   static const Map<String, String> fcmMessages = {

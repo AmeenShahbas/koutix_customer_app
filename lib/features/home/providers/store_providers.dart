@@ -19,6 +19,23 @@ final storeFilterTypeProvider = StateProvider<StoreFilterType>((ref) {
   return StoreFilterType.all;
 });
 
+/// Backend `/stores/customer` returns `{ success: true, data: [...] }`.
+/// This unwraps that shape (and the legacy bare list / `{stores}` form).
+List<StoreModel> _parseStores(dynamic body) {
+  final List raw;
+  if (body is List) {
+    raw = body;
+  } else if (body is Map) {
+    raw = (body['data'] ?? body['stores'] ?? const []) as List;
+  } else {
+    raw = const [];
+  }
+  return raw
+      .whereType<Map<String, dynamic>>()
+      .map(StoreModel.fromJson)
+      .toList();
+}
+
 /// ═══════════════════════════════════════════════════════════════════════════════
 /// SUBSCRIBED STORES PROVIDER
 /// Fetches stores the user has subscribed to (marked as favorites/following)
@@ -27,23 +44,11 @@ final subscribedStoresProvider =
     FutureProvider.autoDispose<List<StoreModel>>((ref) async {
   final dio = ref.watch(dioProvider);
   try {
-    // NOTE: Backend should support query parameter like:
-    // GET /stores/nearby?lat=25.2048&lng=55.2708&radius=20&filter=subscribed
-    // Or a dedicated endpoint:
-    // GET /stores/subscribed?lat=25.2048&lng=55.2708&radius=20
-
-    final response = await dio.get(
-      AppConstants.storesNearby,
-      queryParameters: {
-        'lat': 25.2048,
-        'lng': 55.2708,
-        'radius': 20,
-        'filter': 'subscribed', // Add this query param to backend
-      },
-    );
-
-    final list = (response.data['stores'] ?? response.data) as List;
-    return list.map((e) => StoreModel.fromJson(e)).toList();
+    // Backend exposes a single customer-facing list (/stores/customer).
+    // Until a dedicated subscribed endpoint exists, reuse the full active
+    // list — this still beats showing nothing.
+    final response = await dio.get(AppConstants.storesCustomer);
+    return _parseStores(response.data);
   } catch (e, st) {
     debugPrint('[SubscribedStores] Error: $e\n$st');
     return [];
@@ -58,23 +63,10 @@ final registeredStoresProvider =
     FutureProvider.autoDispose<List<StoreModel>>((ref) async {
   final dio = ref.watch(dioProvider);
   try {
-    // NOTE: Backend should support query parameter like:
-    // GET /stores/nearby?lat=25.2048&lng=55.2708&radius=20&filter=registered
-    // Or a dedicated endpoint:
-    // GET /stores/registered?lat=25.2048&lng=55.2708&radius=20
-
-    final response = await dio.get(
-      AppConstants.storesNearby,
-      queryParameters: {
-        'lat': 25.2048,
-        'lng': 55.2708,
-        'radius': 20,
-        'filter': 'registered', // Add this query param to backend
-      },
-    );
-
-    final list = (response.data['stores'] ?? response.data) as List;
-    return list.map((e) => StoreModel.fromJson(e)).toList();
+    // Same fallback as `subscribed` — single customer endpoint, no
+    // server-side filter yet.
+    final response = await dio.get(AppConstants.storesCustomer);
+    return _parseStores(response.data);
   } catch (e, st) {
     debugPrint('[RegisteredStores] Error: $e\n$st');
     return [];

@@ -6,6 +6,7 @@ import '../features/auth/screens/phone_screen.dart';
 import '../features/auth/screens/otp_screen.dart';
 import '../features/auth/screens/profile_setup_screen.dart';
 import '../features/home/screens/home_screen.dart';
+import '../features/nearby/presentation/screens/nearby_stores_screen.dart';
 import '../features/store/screens/store_detail_screen.dart';
 import '../features/catalog/screens/catalog_screen.dart';
 import '../features/catalog/screens/product_detail_screen.dart';
@@ -70,6 +71,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/home',
         name: 'home',
         builder: (context, state) => const HomeScreen(),
+      ),
+
+      // ── Nearby Stores Map ───────────────────────────────────────────────
+      GoRoute(
+        path: '/nearby',
+        name: 'nearby',
+        builder: (context, state) => const NearbyStoresScreen(),
       ),
 
       // ── Store Detail ─────────────────────────────────────────────────────
