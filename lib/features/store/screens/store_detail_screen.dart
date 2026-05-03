@@ -31,7 +31,7 @@ class StoreDetailScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppConstants.darkBackground,
       body: storeAsync.when(
-        data: (store) => _StoreDetailContent(store: store),
+        data: (store) => _StoreDetailContent(storeId: storeId, store: store),
         loading: () => _StoreDetailShimmer(),
         error: (e, _) => Center(
           child: Column(
@@ -61,8 +61,9 @@ class StoreDetailScreen extends ConsumerWidget {
 }
 
 class _StoreDetailContent extends ConsumerWidget {
+  final String storeId;
   final StoreModel store;
-  const _StoreDetailContent({required this.store});
+  const _StoreDetailContent({required this.storeId, required this.store});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -400,9 +401,9 @@ class _StoreDetailContent extends ConsumerWidget {
     );
 
     if (mode == 'scan') {
-      context.push('/scan/${store.id}');
+      context.pushNamed('scan', pathParameters: {'storeId': storeId});
     } else {
-      context.push('/catalog/${store.id}');
+      context.pushNamed('catalog', pathParameters: {'storeId': storeId});
     }
   }
 }

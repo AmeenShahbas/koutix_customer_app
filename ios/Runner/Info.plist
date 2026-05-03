@@ -49,5 +49,7 @@
 	<string>Koutix uses your location to show supermarkets near you and calculate accurate distances.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Koutix uses your location to show supermarkets near you and calculate accurate distances.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Koutix needs access to your camera to scan product barcodes in-store.</string>
 </dict>
 </plist>

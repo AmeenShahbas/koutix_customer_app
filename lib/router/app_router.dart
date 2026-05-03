@@ -185,10 +185,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             const Icon(Icons.error_outline, color: Colors.red, size: 48),
             const SizedBox(height: 16),
             Text(
-              'Page not found',
+              state.error?.toString() ?? 'Page not found',
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 18,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
               ),
