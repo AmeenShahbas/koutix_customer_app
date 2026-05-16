@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -27,15 +30,15 @@ android {
         applicationId = "com.example.koutix_customer_app_1"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 21
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
         val envFile = file("../../.env")
-        val envProperties = java.util.Properties()
+        val envProperties = Properties()
         if (envFile.exists()) {
-            envProperties.load(java.io.FileInputStream(envFile))
+            envProperties.load(FileInputStream(envFile))
         }
         val googleMapsApiKey = envProperties.getProperty("GOOGLE_MAPS_API_KEY") ?: "YOUR_GOOGLE_MAPS_API_KEY"
 

@@ -59,8 +59,8 @@ class AppConstants {
   static const String storesNearby = 'v1/stores/nearby';
   static const String storesCustomer = 'v1/stores/customer';
   static const String storeDetail = 'v1/stores';
-  static const String products = 'v1/products';
-  static const String categories = 'v1/categories';
+  static const String products = 'products';
+  static const String categories = 'categories';
   static const String paymentSession = 'v1/payments/session';
   static const String paymentVerify = 'v1/payments/verify';
   static const String orders = 'v1/orders';

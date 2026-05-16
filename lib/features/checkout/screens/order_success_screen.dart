@@ -72,14 +72,21 @@ class _OrderSuccessScreenState extends ConsumerState<OrderSuccessScreen>
     final primaryColor = storeTheme?.primaryColor ?? AppConstants.darkAccent;
     final storeName = storeTheme?.storeName ?? widget.orderData['storeName'] ?? '';
 
-    final orderId = widget.orderData['orderId'] ?? '';
+    final orderId = widget.orderData['orderId'] ?? widget.orderData['_id'] ?? '';
+    final orderNumber = widget.orderData['orderNumber'] ?? '';
     final items = (widget.orderData['items'] as List<dynamic>?) ?? [];
     final subtotal = (widget.orderData['subtotal'] as num?)?.toDouble() ?? 0;
     final vat = (widget.orderData['vat'] as num?)?.toDouble() ??
         Formatters.vatAmount(subtotal);
     final total = (widget.orderData['total'] as num?)?.toDouble() ??
         Formatters.totalWithVat(subtotal);
-    final receiptQrData = widget.orderData['receiptQrData'] ?? orderId;
+    
+    // Generate the same JSON data for the QR code as the backend would for the receipt
+    final receiptQrData = widget.orderData['receiptQrData'] ?? 
+        (orderNumber.isNotEmpty 
+          ? '{"orderId":"$orderId","orderNumber":"$orderNumber","total":$total}' 
+          : orderId);
+
     final fcmMessage = widget.orderData['message'] ??
         AppConstants.fcmMessages['delivered'] ?? '';
 

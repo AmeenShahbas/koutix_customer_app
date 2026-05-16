@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter_stripe/flutter_stripe.dart';
 
 import '../../../core/constants/app_constants.dart';
 
@@ -79,41 +80,117 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   double get _total => Formatters.totalWithVat(_subtotal);
 
   Future<void> _initiatePayment() async {
+    if (_items.isEmpty) return;
     setState(() => _isLoading = true);
 
     try {
       final dio = ref.read(dioProvider);
 
-      // Create payment session
       final response = await dio.post(
-        AppConstants.paymentSession,
+        AppConstants.orders,
         data: {
           'storeId': widget.storeId,
-          'orderType': widget.orderType,
           'items': _items
               .map((item) => {
                     'productId': item['productId'],
                     'quantity': item['quantity'],
-                    'price': item['price'],
                   })
               .toList(),
-          'subtotal': _subtotal,
-          'vat': _vat,
-          'total': _total,
         },
       );
 
-      final redirectUrl =
-          response.data['redirectUrl'] ?? response.data['paymentUrl'];
-      final orderId = response.data['orderId'] ?? '';
+      final body = response.data is Map ? response.data : <String, dynamic>{};
+      final payload = body['data'] ?? body;
+      
+      final clientSecret = payload['clientSecret'];
+      final ephemeralKey = payload['ephemeralKey'];
+      final customerId = payload['customerId'];
+      final paymentUrl = payload['paymentUrl'] ?? payload['redirectUrl'];
+      
+      final order = payload['order'] ?? const {};
+      final orderId = (order['_id'] ?? order['id'] ?? '').toString();
+      final responseStoreName = (payload['storeName'] ?? order['storeName'] ?? '').toString();
+
+      // Update store theme with the confirmed store name from backend
+      if (responseStoreName.isNotEmpty) {
+        final currentTheme = ref.read(storeThemeProvider);
+        if (currentTheme != null && currentTheme.storeName.isEmpty) {
+          ref.read(storeThemeProvider.notifier).state = StoreTheme(
+            primaryColor: currentTheme.primaryColor,
+            logoUrl: currentTheme.logoUrl,
+            storeName: responseStoreName,
+            storeId: currentTheme.storeId,
+          );
+        }
+      }
 
       if (!mounted) return;
 
-      if (redirectUrl != null) {
+      // ── Stripe Payment Sheet Flow ──
+      if (clientSecret != null) {
+        try {
+          // Dynamically set publishable key for this store's Stripe account
+          if (payload['publishableKey'] != null) {
+            Stripe.publishableKey = payload['publishableKey'];
+            await Stripe.instance.applySettings();
+          }
+
+          await Stripe.instance.initPaymentSheet(
+            paymentSheetParameters: SetupPaymentSheetParameters(
+              paymentIntentClientSecret: clientSecret,
+              customerEphemeralKeySecret: ephemeralKey,
+              customerId: customerId,
+              merchantDisplayName: ref.read(storeThemeProvider)?.storeName ?? 'Koutix',
+              style: ThemeMode.light,
+              applePay: const PaymentSheetApplePay(
+                merchantCountryCode: 'AE',
+              ),
+              googlePay: const PaymentSheetGooglePay(
+                merchantCountryCode: 'AE',
+                testEnv: true,
+              ),
+              appearance: PaymentSheetAppearance(
+                colors: PaymentSheetAppearanceColors(
+                  primary: ref.read(storeThemeProvider)?.primaryColor ?? AppConstants.darkAccent,
+                ),
+              ),
+            ),
+          );
+
+          await Stripe.instance.presentPaymentSheet();
+
+          if (!mounted) return;
+
+          // Clear cart on success
+          final boxName = widget.orderType == 'scan' ? 'scan_cart' : 'cart';
+          final box = Hive.box(boxName);
+          for (final key in box.keys.toList()) {
+            if (key.toString().startsWith(widget.storeId)) {
+              await box.delete(key);
+            }
+          }
+
+          // Pass the FULL order object so the success screen has items and totals
+          context.go('/order-success', extra: {
+            ...order,
+            'orderId': orderId,
+            'storeId': widget.storeId,
+            'storeName': responseStoreName,
+          });
+        } on StripeException catch (e) {
+          if (!mounted) return;
+          final msg = e.error.localizedMessage ?? 'Payment cancelled';
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(msg)),
+          );
+        }
+      } 
+      // ── Checkout.com WebView Flow (Fallback) ──
+      else if (paymentUrl is String && paymentUrl.isNotEmpty) {
         context.push(
           '/payment-webview',
           extra: {
-            'redirectUrl': redirectUrl,
+            'redirectUrl': paymentUrl,
             'orderId': orderId,
             'storeId': widget.storeId,
           },
@@ -124,15 +201,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         );
       }
     } on DioException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              e.response?.data?['message'] ?? 'Payment failed. Please try again.',
-            ),
-          ),
-        );
-      }
+      if (!mounted) return;
+      final msg = e.response?.data is Map
+          ? (e.response?.data['message'] ?? 'Payment failed. Please try again.')
+          : 'Payment failed. Please try again.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg.toString())),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('An unexpected error occurred: $e')),
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -142,7 +222,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget build(BuildContext context) {
     final storeTheme = ref.watch(storeThemeProvider);
     final primaryColor = storeTheme?.primaryColor ?? AppConstants.darkAccent;
-    final storeName = storeTheme?.storeName ?? 'Store';
+    final storeName = (storeTheme?.storeName ?? '').isNotEmpty
+        ? storeTheme!.storeName
+        : 'this store';
 
     return Scaffold(
       backgroundColor: AppConstants.lightBackground,
@@ -272,7 +354,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Payment via $storeName\'s secure payment system',
+                            'Payment via $storeName\'s secure gateway',
                             style: const TextStyle(
                               fontFamily: 'Inter',
                               fontSize: 12,

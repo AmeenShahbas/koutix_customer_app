@@ -9,6 +9,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import 'package:flutter_stripe/flutter_stripe.dart';
+
 import 'app.dart';
 import 'core/security/secure_storage.dart';
 import 'firebase_options.dart';
@@ -53,6 +55,11 @@ Future<void> main() async {
   } catch (_) {
     debugPrint('[ENV] Could not load .env file, using defaults');
   }
+
+  // ── 2b. Stripe SDK init ─────────────────────────────────────────────────
+  Stripe.publishableKey = dotenv.env['STRIPE_PUBLISHABLE_KEY'] ?? '';
+  Stripe.merchantIdentifier = 'merchant.com.koutix';
+  await Stripe.instance.applySettings();
 
   // ── 3. Firebase init ─────────────────────────────────────────────────────
   await Firebase.initializeApp(

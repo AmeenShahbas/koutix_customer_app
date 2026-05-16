@@ -50,12 +50,23 @@ class ProductModel {
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
+    String? firstImage;
+    final images = json['images'];
+    if (images is List && images.isNotEmpty) {
+      firstImage = images.first?.toString();
+    }
+    final name = (json['name'] ?? '').toString().trim();
+    final fallbackName = name.isNotEmpty
+        ? name
+        : (json['barcode'] ?? json['sku'] ?? 'Unnamed item').toString();
     return ProductModel(
       id: json['id'] ?? json['_id'] ?? '',
-      name: json['name'] ?? '',
+      name: fallbackName,
       description: json['description'],
-      price: (json['price'] ?? 0).toDouble(),
-      imageUrl: json['imageUrl'] ?? json['image'],
+      price: (json['price'] is num)
+          ? (json['price'] as num).toDouble()
+          : double.tryParse('${json['price'] ?? ''}') ?? 0.0,
+      imageUrl: json['imageUrl'] ?? json['image'] ?? firstImage,
       categoryId: json['categoryId'] ?? json['category'] ?? '',
       categoryName: json['categoryName'],
       stock: json['stock'] ?? json['quantity'] ?? 0,
@@ -73,7 +84,7 @@ final categoriesProvider = FutureProvider.autoDispose
   final dio = ref.watch(dioProvider);
   try {
     final response =
-        await dio.get('${AppConstants.categories}?storeId=$storeId');
+        await dio.get('${AppConstants.storeDetail}/$storeId/${AppConstants.categories}');
     final list = (response.data['categories'] ?? response.data) as List;
     return list.map((e) => CategoryModel.fromJson(e)).toList();
   } catch (_) {
@@ -86,7 +97,7 @@ final productsProvider = FutureProvider.autoDispose
   final dio = ref.watch(dioProvider);
   try {
     final response =
-        await dio.get('${AppConstants.products}?storeId=$storeId');
+        await dio.get('${AppConstants.storeDetail}/$storeId/${AppConstants.products}');
     final list = (response.data['products'] ?? response.data) as List;
     return list.map((e) => ProductModel.fromJson(e)).toList();
   } catch (_) {

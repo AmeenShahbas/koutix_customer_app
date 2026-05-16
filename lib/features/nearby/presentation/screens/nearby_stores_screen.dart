@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/store_theme_provider.dart';
 import '../../domain/location_state.dart';
 import '../../domain/nearby_store.dart';
 import '../providers/nearby_providers.dart';
@@ -328,7 +329,17 @@ class _NearbyStoresScreenState extends ConsumerState<NearbyStoresScreen>
                           store: store,
                           selected: store.id == selectedId,
                           onTap: () => _onCardTap(store),
-                          onShop: () => context.push('/store/${store.id}'),
+                          onShop: () {
+                            // Set store theme → switches to white context
+                            ref.read(storeThemeProvider.notifier).state =
+                                StoreTheme(
+                              primaryColor: store.color,
+                              logoUrl: store.logoUrl,
+                              storeName: store.name,
+                              storeId: store.id,
+                            );
+                            context.push('/scan/${store.id}');
+                          },
                         );
                       },
                     ),

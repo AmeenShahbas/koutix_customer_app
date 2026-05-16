@@ -9,9 +9,9 @@ import 'dio_client_stub.dart'
     if (dart.library.io) 'dio_client_native.dart' as platform;
 
 /// Resolves the API base URL per platform.
-/// - Flutter Web         → http://localhost:3000/api
-/// - Android emulator    → http://10.0.2.2:3000/api  (host loopback)
-/// - iOS sim / desktop   → http://localhost:3000/api
+/// - Flutter Web         → http://localhost:5000/api
+/// - Android emulator    → http://10.0.2.2:5000/api  (host loopback)
+/// - iOS sim / desktop   → http://localhost:5000/api
 /// - Real device / prod  → set API_BASE_URL in .env
 String _resolveBaseUrl() {
   final fromEnv = dotenv.env['API_BASE_URL'];
@@ -19,12 +19,12 @@ String _resolveBaseUrl() {
     return fromEnv;
   }
   if (kIsWeb) {
-    return 'http://localhost:3000/api';
+    return 'http://localhost:5000/api';
   }
   if (defaultTargetPlatform == TargetPlatform.android) {
-    return 'http://10.0.2.2:3000/api';
+    return 'http://10.0.2.2:5000/api';
   }
-  return 'http://localhost:3000/api';
+  return 'http://localhost:5000/api';
 }
 
 /// Configured Dio client with Firebase token interceptor and certificate pinning.

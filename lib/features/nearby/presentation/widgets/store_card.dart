@@ -205,7 +205,7 @@ class _ShopButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Shop Now',
+              'Shop In Store',
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 12,
